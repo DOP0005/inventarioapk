@@ -1,0 +1,16 @@
+import{describe,expect,it}from'vitest';
+import{businessSettingsUpdatedPayloadSchema,cashMovementRecordedPayloadSchema,cashSessionClosedPayloadSchema,cashSessionOpenedPayloadSchema,confirmInventoryCountSchema,createStockTransferSchema,productUpdatedPayloadSchema,saleCompletedPayloadSchema,saleReversedPayloadSchema}from'./index';
+const id=(n:number)=>`${n.toString().padStart(8,'0')}-1111-4111-8111-111111111111`;
+describe('contratos comerciales',()=>{
+  it('acepta venta con líneas y pagos mixtos históricos',()=>{expect(saleCompletedPayloadSchema.parse({saleId:id(1),cashSessionId:id(2),exchangeRateCupPerUsd:'350',totalCupMinor:'36000',lines:[{lineId:id(3),productId:id(4),quantity:'1.5',unitPriceCupMinor:'24000',unitCostCupMinor:'12000',lineTotalCupMinor:'36000'}],payments:[{paymentId:id(5),method:'cash',currency:'CUP',amountMinor:'1000',cupEquivalentMinor:'1000'},{paymentId:id(6),method:'transfer',currency:'USD',amountMinor:'100',cupEquivalentMinor:'35000'}]}).lines[0]?.quantity).toBe('1.5');});
+  it('rechaza ventas sin líneas o sin pagos',()=>{expect(()=>saleCompletedPayloadSchema.parse({saleId:id(1),cashSessionId:id(2),exchangeRateCupPerUsd:'350',totalCupMinor:'0',lines:[],payments:[]})).toThrow();});
+  it('valida reversa con caja y motivo',()=>{expect(saleReversedPayloadSchema.parse({reversalId:id(1),saleId:id(2),cashSessionId:id(3),reason:'Error de cobro'}).reason).toBe('Error de cobro');});
+  it('valida apertura, movimiento y cierre de caja',()=>{expect(cashSessionOpenedPayloadSchema.parse({cashSessionId:id(1),openingCupMinor:'0',openingUsdMinor:'0'}).openingCupMinor).toBe('0');expect(cashMovementRecordedPayloadSchema.parse({movementId:id(2),cashSessionId:id(1),direction:'out',currency:'USD',amountMinor:'100',reason:'Retiro autorizado'}).direction).toBe('out');expect(cashSessionClosedPayloadSchema.parse({cashSessionId:id(1),declaredCupMinor:'10',declaredUsdMinor:'20'}).declaredUsdMinor).toBe('20');});
+  it('rechaza movimientos de caja sin importe positivo',()=>{expect(()=>cashMovementRecordedPayloadSchema.parse({movementId:id(2),cashSessionId:id(1),direction:'in',currency:'CUP',amountMinor:'0',reason:'Fondo'})).toThrow();});
+});
+describe('contratos de control',()=>{
+  it('rechaza entradas de transferencia con cantidad cero',()=>{expect(()=>createStockTransferSchema.parse({operationId:id(1),transferId:id(2),productId:id(3),toDeviceId:id(4),quantity:'0'})).toThrow();});
+  it('permite conteos físicos en cero',()=>{expect(confirmInventoryCountSchema.parse({lines:[{productId:id(1),countedQuantity:'0'}],allocations:[{productId:id(1),deviceId:id(2),quantity:'0'}]}).lines[0]?.countedQuantity).toBe('0');});
+  it('valida tasa positiva del propietario',()=>{expect(businessSettingsUpdatedPayloadSchema.parse({exchangeRateCupPerUsd:'350.5'}).exchangeRateCupPerUsd).toBe('350.5');expect(()=>businessSettingsUpdatedPayloadSchema.parse({exchangeRateCupPerUsd:'0'})).toThrow();});
+  it('valida actualización versionada con imagen previa',()=>{const product={productId:id(1),sku:'A',name:'Arroz',salePriceCupMinor:'100',minimumStock:'0',baseUnit:'u',barcode:null};expect(productUpdatedPayloadSchema.parse({product:{...product,name:'Arroz fino'},previous:product,expectedVersion:1}).expectedVersion).toBe(1);});
+});

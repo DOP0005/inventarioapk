@@ -1,0 +1,20 @@
+{
+  "name": "inventarioapk",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev:mobile": "pnpm --filter @inventario/mobile start",
+    "dev:api": "pnpm --filter @inventario/api start:dev",
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "pnpm --filter @inventario/api db:migrate",
+    "test": "pnpm --recursive test",
+    "typecheck": "pnpm --recursive typecheck",
+    "lint": "pnpm --recursive lint"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.6",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.10"
+  }
+}
