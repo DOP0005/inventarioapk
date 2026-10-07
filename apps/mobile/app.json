@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Inventario",
+    "slug": "inventarioapk",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "cu.inventario.app",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Permitir que Inventario use la cámara para escanear códigos." }],
+      ["expo-image-picker", { "photosPermission": "Permitir que Inventario elija fotos de productos." }],
+      "expo-sharing"
+    ]
+  }
+}
