@@ -1,0 +1,2 @@
+import{describe,expect,it}from'vitest';import{derivePinHash}from'./pin-kdf';
+describe('derivación del PIN',()=>{it('es determinista para el mismo PIN y salt',async()=>{expect(await derivePinHash('1234','salt',100)).toBe(await derivePinHash('1234','salt',100));});it('cambia al variar PIN o salt',async()=>{const hash=await derivePinHash('1234','salt',100);expect(await derivePinHash('1235','salt',100)).not.toBe(hash);expect(await derivePinHash('1234','otro',100)).not.toBe(hash);});});
